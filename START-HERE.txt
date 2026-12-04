@@ -1,0 +1,18 @@
+PREMIUM SHORTS STUDIO — START HERE
+
+1. Upload this entire folder's contents to a NEW PRIVATE GitHub repository.
+2. In GitHub, open Settings > Actions > General and allow GitHub Actions.
+3. Install Claude Code on your computer and sign in.
+4. Install Git and GitHub CLI. In a terminal, run: gh auth login
+5. Clone your repository: gh repo clone YOUR_GITHUB_USERNAME/YOUR_REPOSITORY_NAME
+6. Open the cloned folder in Claude Code.
+7. Ask Claude Code: /shorts What if the Moon disappeared?
+8. For the first remote render, ask it to use the zach-d-films engine. This is the only engine with a GitHub Actions adapter in this starter package.
+9. When Claude pushes the job, open your GitHub repository > Actions > Render Premium Short.
+10. When the run is green, open it, scroll to Artifacts, and download short-<job-id>. It contains the MP4 and QC report.
+
+IMPORTANT:
+- This package does not connect ordinary Claude web chat to GitHub. Use Claude Code with the cloned repository for the automatic push.
+- Do not add API keys to files or commits.
+- The GitHub-hosted runner uses software WebGL. Native output settings are preserved, but it may be slower than a physical GPU.
+- Other V4 animation engines need separate GitHub rendering adapters; do not assume they work with this first adapter.
