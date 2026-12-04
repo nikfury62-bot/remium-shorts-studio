@@ -11,15 +11,15 @@
   "voice": "am_michael",
   "voice_speed": 1.12,
   "narration": [
-    "This is a full pipeline test.",
-    "A graph draws the numbers.",
-    "Then planets cross a cosmic scene.",
-    "A single choice grows into many branches.",
-    "A small dot climbs the steps.",
-    "A low poly train passes a waiting dog.",
-    "A route draws through a quiet city.",
-    "A device opens into six precise layers.",
-    "And a voxel home builds itself."
+    "This short checks every renderer in the V4 pipeline.",
+    "First, a clean graph animates a rising set of numbers.",
+    "Next, colourful planets reveal a surprising scale comparison.",
+    "One small decision branches into a huge tree of outcomes.",
+    "A tiny dot climbs the steps and reaches the summit.",
+    "Then a low poly dog waits as the train passes.",
+    "A blue route draws itself across a quiet city.",
+    "A device separates into six carefully labelled layers.",
+    "Finally, a voxel cottage builds itself from the ground up."
   ],
   "scenes": [
     {
