@@ -1,2 +1,2 @@
 ready
-inspect npm exec diagnostics for HyperFrames renderer
+ignore unrelated ONNX npm postinstall during HyperFrames render
