@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: shorts-${{ github.event.inputs.job_id || github.sha }}
+  group: shorts-production
   cancel-in-progress: false
 
 jobs:
@@ -54,6 +54,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Cache V4 renderer and voice models
+        uses: actions/cache@v4
+        with:
+          path: |
+            kit/node_modules
+            kit/vendor/gsap.min.js
+            kit/.venv
+            kit/models
+          key: v4-render-${{ runner.os }}-${{ hashFiles('kit/package-lock.json', 'kit/setup.sh') }}-voice1
       - name: Install V4 render dependencies
         run: bash kit/setup.sh
       - name: Install Kokoro voice models
