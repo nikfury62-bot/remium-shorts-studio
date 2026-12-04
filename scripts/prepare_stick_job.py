@@ -34,9 +34,15 @@ def main():
         shutil.copy2(audio / "vo_kokoro.wav", vo)
     if not vo.is_file() or vo.stat().st_size < 10000:
         raise SystemExit("Could not prepare a valid Stick Figure narration WAV")
-    # This is a new script/project: establish fresh timing rather than matching
-    # against the pirate sample's word count and timestamps.
-    (audio / "words_ref.json").unlink(missing_ok=True)
+    # Keep the V4 reference only when its word count matches this script;
+    # align.py uses it to warp the original shot timing onto the fresh voice.
+    # If the script length changed, establish a new timing reference instead.
+    ref = audio / "words_ref.json"
+    if ref.is_file():
+        old_words = json.loads(ref.read_text(encoding="utf-8"))
+        new_count = sum(len(line.split()) for line in lines)
+        if len(old_words) != new_count:
+            ref.unlink()
     print(f"Prepared Stick Figure narration: {vo} ({vo.stat().st_size} bytes)", flush=True)
 
 if __name__ == "__main__":
