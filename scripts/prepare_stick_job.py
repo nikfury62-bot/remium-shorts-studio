@@ -34,13 +34,15 @@ def main():
         shutil.copy2(audio / "vo_kokoro.wav", vo)
     if not vo.is_file() or vo.stat().st_size < 10000:
         raise SystemExit("Could not prepare a valid Stick Figure narration WAV")
-    # Keep the V4 reference only when its word count matches this script;
-    # align.py uses it to warp original shot timing onto the fresh voice.
+    # The bundled word reference belongs only to the bundled example script
+    # and shot timings. New scripts/shots must establish their own timeline.
     ref = audio / "words_ref.json"
-    if ref.is_file():
+    sample_script = json.loads((ROOT / "skills/stick-figure/engine/template/script.json").read_text(encoding="utf-8"))
+    if lines != sample_script:
+        ref.unlink(missing_ok=True)
+    elif ref.is_file():
         old_words = json.loads(ref.read_text(encoding="utf-8"))
-        new_count = sum(len(line.split()) for line in lines)
-        if len(old_words) != new_count:
+        if len(old_words) != sum(len(line.split()) for line in lines):
             ref.unlink()
     # A newly authored shot list has no reference timeline to warp from.
     # Check its planned runtime against the actual voice before spending time rendering.
