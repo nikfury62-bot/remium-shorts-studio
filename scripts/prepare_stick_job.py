@@ -46,7 +46,7 @@ def main():
     # Check its planned runtime against the actual voice before spending time rendering.
     if not ref.is_file():
         shots = (engine / "web/shots.js").read_text(encoding="utf-8")
-        ends = [float(x) for x in __import__("re").findall(r"SHOTS\\.push\\(\\{\\s*start:\\s*[0-9.]+,\\s*end:\\s*([0-9.]+)", shots)]
+        ends = [float(x) for x in __import__("re").findall(r"SHOTS\.push\(\{\s*start:\s*[0-9.]+,\s*end:\s*([0-9.]+)", shots)]
         if not ends:
             raise SystemExit("Could not read numeric shot end-times from engine/web/shots.js")
         planned = max(ends)
