@@ -55,12 +55,12 @@ jobs:
           node-version: "20"
       - name: Install V4 render dependencies
         run: bash kit/setup.sh
-      - name: Render quick-engine multi-scene job
-        if: steps.engine.outputs.engine == 'quick-scenes'
-        run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
       - name: Install Kokoro voice models
         if: steps.engine.outputs.engine == 'stick-figure' || steps.engine.outputs.engine == 'quick-scenes'
         run: bash kit/setup.sh --voice
+      - name: Render quick-engine multi-scene job
+        if: steps.engine.outputs.engine == 'quick-scenes'
+        run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
       - name: Render stick-figure V4 project
         if: steps.engine.outputs.engine == 'stick-figure'
         shell: bash
