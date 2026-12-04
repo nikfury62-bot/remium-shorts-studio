@@ -3,7 +3,7 @@
 The animation engines are source code, not a hosted video-rendering service. A complete MP4 render requires an environment with:
 - a persistent filesystem and shell access;
 - Python 3.9+;
-- Node.js 18+ and npm;
+- Node.js 22+ and npm;
 - ffmpeg and ffprobe;
 - Playwright, the bundled Chromium package and the project dependencies (installed by `bash kit/setup.sh`).
 
