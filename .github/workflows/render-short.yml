@@ -77,12 +77,13 @@ jobs:
         run: |
           set +e
           node --version
-          npx --yes hyperframes@0.8.34 --version
-          echo "version_exit=$?"
-          npx --yes hyperframes@0.8.34 browser path
+          npm view hyperframes@0.8.34 name version bin engines --json
+          echo "npm_view_exit=$?"
+          npm exec --yes --package=hyperframes@0.8.34 -- hyperframes --version
+          echo "npm_exec_exit=$?"
+          npm exec --yes --package=hyperframes@0.8.34 -- hyperframes browser path
           echo "browser_path_exit=$?"
-          npx --yes hyperframes@0.8.34 doctor
-          echo "doctor_exit=$?"
+          tail -n 60 ~/.npm/_logs/* 2>/dev/null || true
       - name: Render quick-engine multi-scene job
         if: steps.engine.outputs.engine == 'quick-scenes'
         env:
