@@ -43,6 +43,13 @@ def main():
     duration = float(duration_text)
     if not 20 <= duration <= 40:
         raise SystemExit(f"Zach narration is {duration:.2f}s; V4 Shorts must be 20–40s. Rewrite or tighten the script.")
+    source = shots.read_text(encoding="utf-8")
+    planned_match = re.search(r"export const DURATION = ([0-9.]+);", source)
+    if not planned_match:
+        raise SystemExit("src/shots.js must declare the planned DURATION")
+    planned_duration = float(planned_match.group(1))
+    if abs(duration - planned_duration) > 2.5:
+        raise SystemExit(f"Zach shot plan is {planned_duration:.2f}s but narration is {duration:.2f}s; adjust the script/voice speed or shot timings before rendering.")
     words = audio / "vo.words.json"
     run([str(KIT / ".venv/bin/python"), str(KIT / "words.py"), str(vo), str(script)], cwd=engine)
     generated = run([sys.executable, str(CAPTION_TOOL), str(words)], capture=True).stdout
@@ -55,7 +62,6 @@ def main():
     if not 20 <= new_duration <= 40:
         raise SystemExit(f"Aligned narration duration {new_duration:.2f}s is outside V4 20–40s.")
     block = generated[start:end + 2]
-    source = shots.read_text(encoding="utf-8")
     source, count = re.subn(r"export const DURATION = [^;]+;", f"export const DURATION = {new_duration:.2f};", source, count=1)
     if count != 1:
         raise SystemExit("src/shots.js must export exactly one DURATION declaration")
