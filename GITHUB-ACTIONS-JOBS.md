@@ -33,8 +33,8 @@ Use styles only when their actual visual grammar fits the story. minecraft is a 
 
 ## Full explainer engines
 
-- zach-d-films / zach-3d-films: engine=zach-d-films and include a complete V4 project under engine/, including index.html, render.mjs, src/shots.js, and real audio/vo.wav. Follow the full engine skill and preserve all imports/assets.
-- stick-figure: engine=stick-figure and include a complete V4 reel project under engine/, including script.json, web/index.html, web/shots.js, audio.py and the actual template/assets. Include a real voice recording or use the installed Kokoro voice flow. Never make silent placeholder audio.
+- zach-d-films / zach-3d-films: engine=zach-d-films and include a complete V4 project under engine/, including index.html, render.mjs, src/shots.js, and script.json (one sentence per entry). A supplied engine/audio/vo.wav is optional; if absent, Actions generates a fresh Kokoro voice from script.json, aligns word timings and replaces the caption timings from the real voice. Follow the full engine skill and preserve all imports/assets.
+- stick-figure: engine=stick-figure and include a complete V4 reel project under engine/, including script.json, web/index.html, web/shots.js, audio.py and the actual template/assets. Actions generates a fresh Kokoro voice from script.json when no engine/audio/vo.wav is supplied; it removes the copied sample timing reference before aligning the new script. A supplied real voice recording may be included instead. Never use the example template's stale voice.
 
 Both require full engine-specific project preparation; merely adding the engine name or required file stubs is not a valid job. Follow each complete SKILL.md and inspect rendered stills.
 
