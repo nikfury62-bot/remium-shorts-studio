@@ -34,6 +34,14 @@ When two or more visual styles are equally suitable for a narrated explainer, pr
 
 For recurring characters or important props, create a compact continuity sheet before scene production: silhouette and proportions, face/outfit, colors/materials, scale, lighting direction and any defining details. Reuse the same design decisions across every shot. Do not rely on vague prompts such as “same character”; restate the concrete visual traits in each engine-specific scene description.
 
+## Claude Web with this repository's GitHub Actions
+
+When this skill is used in Claude Web with the `remium-shorts-studio` GitHub repository connected, use the remote production adapter described in the repository's `CLAUDE.md` and `GITHUB-ACTIONS-JOBS.md`. GitHub Actions is the rendering runtime in this mode; do not stop at a handoff package merely because Claude Web itself has no local shell.
+
+Create a complete `jobs/<job-id>/production.json` and commit it with a `READY` marker only after validating every engine spec and asset. Use the original installed engine scripts/templates, never invent a generic replacement. All ten installed styles are supported: eight quick engines (graph, kurzgesagt, dan-koe, minimalistic-graphics, low-poly, minecraft, map-route, breakdown) plus the full stick-figure and zach-d-films engines. Quick jobs use 6–9 native-duration scenes and the `quick-scenes` schema; full engines require their complete real project layouts. See `GITHUB-ACTIONS-JOBS.md`.
+
+The Actions workflow creates the MP4, runs V4 QC and uploads the artifact. Wait for a successful run and confirmed artifact before saying the Short is finished. If it fails, inspect the job logs and fix it. Never claim a render or QC pass that did not happen.
+
 ## 1. Research the topic, trend signal and story
 
 For a user-supplied topic, keep that topic; do not silently replace it. If it is a current-event or trend-led topic, verify that it is still relevant before scripting. If the user asks for topic ideas or has not supplied a topic, use the companion `/trend-scout` workflow to research broad global trends across categories.
