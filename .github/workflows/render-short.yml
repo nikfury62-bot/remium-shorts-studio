@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job_id:
-        description: "Folder under jobs/ (example: the-last-ice-age)"
+        description: "Folder under jobs/"
         required: true
         type: string
 
@@ -23,123 +23,93 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - name: Checkout production repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           lfs: true
-
-      - name: Resolve job folder
+      - name: Resolve job
         id: job
         shell: bash
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            JOB_ID="${{ inputs.job_id }}"
-          else
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then JOB_ID="${{ inputs.job_id }}"; else
             READY_FILE="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -E '^jobs/[^/]+/READY$' | head -n1 || true)"
-            if [[ -z "$READY_FILE" ]]; then
-              echo "No jobs/<id>/READY file found in this commit."
-              exit 1
-            fi
+            [[ -n "$READY_FILE" ]] || { echo "No jobs/<id>/READY file found"; exit 1; }
             JOB_ID="$(cut -d/ -f2 <<< "$READY_FILE")"
           fi
-          if [[ ! "$JOB_ID" =~ ^[a-zA-Z0-9_-]+$ ]]; then
-            echo "Invalid job_id. Use letters, numbers, hyphens or underscores."
-            exit 1
-          fi
+          [[ "$JOB_ID" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid job id"; exit 1; }
+          test -f "jobs/$JOB_ID/READY" && test -f "jobs/$JOB_ID/production.json"
           echo "id=$JOB_ID" >> "$GITHUB_OUTPUT"
           echo "folder=jobs/$JOB_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Validate handoff package
+      - name: Read engine
+        id: engine
         shell: bash
-        run: |
-          test -f "${{ steps.job.outputs.folder }}/READY"
-          test -f "${{ steps.job.outputs.folder }}/engine/render.mjs"
-          test -f "${{ steps.job.outputs.folder }}/engine/index.html"
-          test -f "${{ steps.job.outputs.folder }}/engine/src/shots.js"
-          test -f "${{ steps.job.outputs.folder }}/engine/audio/vo.wav"
-          echo "Handoff package is complete."
-
+        env:
+          JOB_FOLDER: ${{ steps.job.outputs.folder }}
+        run: echo "engine=$(python3 -c 'import json,os; print(json.load(open(os.environ["JOB_FOLDER"]+"/production.json"))["engine"])')" >> "$GITHUB_OUTPUT"
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3 python3-pip python3-venv \
-            build-essential ca-certificates fonts-liberation libnss3 libatk-bridge2.0-0 \
-            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
-            libgbm1 libasound2t64 libgtk-3-0 libdrm2
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+          sudo apt-get install -y ffmpeg python3 python3-pip python3-venv build-essential ca-certificates fonts-liberation libnss3 libatk-bridge2.0-0 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libgtk-3-0 libdrm2
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Install V4 renderer dependencies
+      - name: Install V4 render dependencies
+        run: bash kit/setup.sh
+      - name: Render quick-engine multi-scene job
+        if: steps.engine.outputs.engine == 'quick-scenes'
+        run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
+      - name: Install Kokoro voice models
+        if: steps.engine.outputs.engine == 'stick-figure'
+        run: bash kit/setup.sh --voice
+      - name: Render stick-figure V4 project
+        if: steps.engine.outputs.engine == 'stick-figure'
         shell: bash
-        run: |
-          cd kit
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund
-          mkdir -p vendor
-          cp node_modules/gsap/dist/gsap.min.js vendor/gsap.min.js
-          node -e "require('./node_modules/@sparticuz/chromium').executablePath().then(p => console.log('Chromium:', p))"
-
-      - name: Render native 1080x1920 video
-        shell: bash
-        env:
-          JOB_FOLDER: ${{ steps.job.outputs.folder }}
         run: |
           set -euo pipefail
+          JOB="${{ steps.job.outputs.folder }}"
+          test -f "$JOB/engine/web/shots.js" && test -f "$JOB/engine/audio.py"
           export NODE_PATH="$GITHUB_WORKSPACE/kit/node_modules"
-          ln -sfn "$GITHUB_WORKSPACE/kit/node_modules" "$GITHUB_WORKSPACE/$JOB_FOLDER/engine/node_modules"
-          cd "$JOB_FOLDER/engine"
-          # Hosted runners may not expose a physical GPU. SwiftShader provides
-          # WebGL rendering; this changes render speed, not the output dimensions,
-          # frame rate or H.264 quality settings.
-          GL=swiftshader node render.mjs video silent.mp4 30
-
-      - name: Mix narration and optional final mix
+          ln -sfn "$GITHUB_WORKSPACE/kit/node_modules" "$JOB/engine/node_modules"
+          cd "$JOB/engine"
+          bash "$GITHUB_WORKSPACE/skills/stick-figure/engine/make.sh" "$PWD"
+          mkdir -p ../output
+          cp "$(basename "$PWD").mp4" "../output/${{ steps.job.outputs.id }}.mp4"
+      - name: Render Zach 3D V4 project
+        if: steps.engine.outputs.engine == 'zach-d-films'
         shell: bash
-        env:
-          JOB_FOLDER: ${{ steps.job.outputs.folder }}
         run: |
           set -euo pipefail
-          cd "$JOB_FOLDER/engine"
-          if [[ -f audio/mix.wav ]]; then
-            AUDIO="audio/mix.wav"
-          else
-            AUDIO="audio/vo.wav"
-          fi
-          ffmpeg -y -i silent.mp4 -i "$AUDIO" \
-            -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 17 \
-            -pix_fmt yuv420p -movflags +faststart \
-            -af "loudnorm=I=-14:TP=-1.5:LRA=11" \
-            -ar 48000 -c:a aac -b:a 192k -shortest \
-            "${{ github.workspace }}/${{ steps.job.outputs.folder }}/${{ steps.job.outputs.id }}.mp4"
-
-      - name: Run V4 technical quality gate
+          JOB="${{ steps.job.outputs.folder }}"
+          test -f "$JOB/engine/render.mjs" && test -f "$JOB/engine/index.html" && test -f "$JOB/engine/src/shots.js" && test -f "$JOB/engine/audio/vo.wav"
+          export NODE_PATH="$GITHUB_WORKSPACE/kit/node_modules"
+          ln -sfn "$GITHUB_WORKSPACE/kit/node_modules" "$JOB/engine/node_modules"
+          cd "$JOB/engine"
+          GL=swiftshader node render.mjs video silent.mp4 30
+          mkdir -p ../output
+          ffmpeg -y -i silent.mp4 -i audio/vo.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 -c:a aac -b:a 192k -shortest "../output/${{ steps.job.outputs.id }}.mp4"
+      - name: Reject unknown engine
+        if: steps.engine.outputs.engine != 'quick-scenes' && steps.engine.outputs.engine != 'stick-figure' && steps.engine.outputs.engine != 'zach-d-films'
+        run: |
+          echo "Unsupported engine: ${{ steps.engine.outputs.engine }}"
+          exit 1
+      - name: Run V4 technical quality control
+        if: always()
         shell: bash
         env:
           JOB_FOLDER: ${{ steps.job.outputs.folder }}
           JOB_ID: ${{ steps.job.outputs.id }}
         run: |
-          set +e
-          python3 skills/shorts/research/quality_check.py \
-            "$JOB_FOLDER/$JOB_ID.mp4" \
-            --json "$JOB_FOLDER/$JOB_ID.qc.json"
-          QC_STATUS=$?
-          set -e
-          if [[ "$QC_STATUS" -eq 2 ]]; then
-            echo "Technical QC found hard errors."
-            exit 2
-          elif [[ "$QC_STATUS" -eq 1 ]]; then
-            echo "::warning::QC completed with review warnings. Inspect the JSON report and video."
-          fi
-
+          set -euo pipefail
+          MP4="$JOB_FOLDER/output/$JOB_ID.mp4"
+          test -f "$MP4" || { echo "No final MP4 was produced"; exit 1; }
+          python3 skills/shorts/research/quality_check.py "$MP4" --json "$JOB_FOLDER/output/$JOB_ID.qc.json"
       - name: Upload MP4 and QC report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: short-${{ steps.job.outputs.id }}
           path: |
-            ${{ steps.job.outputs.folder }}/*.mp4
-            ${{ steps.job.outputs.folder }}/*.qc.json
-          if-no-files-found: warn
+            ${{ steps.job.outputs.folder }}/output/*.mp4
+            ${{ steps.job.outputs.folder }}/output/*.json
+          if-no-files-found: error
           retention-days: 14
