@@ -1,0 +1,163 @@
+{
+  "engine": "quick-scenes",
+  "topic": "V4 cloud renderer smoke test across all eight quick animation engines",
+  "title": "V4 Renderer Test",
+  "description": "Automated end-to-end render test of the installed V4 animation styles.",
+  "hashtags": [
+    "#animation",
+    "#shorts",
+    "#render"
+  ],
+  "voice": "am_michael",
+  "voice_speed": 1.12,
+  "narration": [
+    "This is a full pipeline test.",
+    "A graph draws the numbers.",
+    "Then planets cross a cosmic scene.",
+    "A single choice grows into many branches.",
+    "A small dot climbs the steps.",
+    "A low poly train passes a waiting dog.",
+    "A route draws through a quiet city.",
+    "A device opens into six precise layers.",
+    "And a voxel home builds itself."
+  ],
+  "scenes": [
+    {
+      "style": "graph",
+      "spec": {
+        "label": "Test signal",
+        "values": [
+          2,
+          5,
+          9,
+          16,
+          28,
+          45
+        ],
+        "labels": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "final": 45,
+        "prefix": "",
+        "suffix": "",
+        "decimals": 0,
+        "dark": false
+      }
+    },
+    {
+      "style": "kurzgesagt",
+      "spec": {
+        "lines": [
+          "Could planets fit",
+          "between Earth and Moon?",
+          "At the farthest, yes."
+        ],
+        "tag": "They all fit"
+      }
+    },
+    {
+      "style": "dan-koe",
+      "spec": {
+        "lines": [
+          "one choice.",
+          "then the next."
+        ],
+        "depth": 9,
+        "seed": 5,
+        "light": false
+      }
+    },
+    {
+      "style": "minimalistic-graphics",
+      "spec": {
+        "lines": [
+          "every step feels small.",
+          "until you look back."
+        ],
+        "steps": 5,
+        "light": false
+      }
+    },
+    {
+      "style": "low-poly",
+      "spec": {
+        "lines": [
+          "he waited every day",
+          "for almost ten years"
+        ],
+        "sign": "TEST STATION",
+        "prev": "NORTH",
+        "next": "SOUTH",
+        "snow": true
+      }
+    },
+    {
+      "style": "map-route",
+      "spec": {
+        "destination": "Test Station",
+        "minutes": 9,
+        "distance": 2.8,
+        "unit": "km",
+        "places": [
+          "North Quay",
+          "Botanic Park",
+          "Market Hall",
+          "Elm Park",
+          "The Canal"
+        ],
+        "accent": "#2f7cf6",
+        "seed": 7
+      }
+    },
+    {
+      "style": "breakdown",
+      "spec": {
+        "title": "Test Device",
+        "subtitle": "Exploded view",
+        "labels": [
+          [
+            "Cover glass",
+            "toughened layer"
+          ],
+          [
+            "OLED display",
+            "bright panel"
+          ],
+          [
+            "Metal frame",
+            "rigid shell"
+          ],
+          [
+            "Logic board",
+            "main circuit"
+          ],
+          [
+            "Battery",
+            "power cell"
+          ],
+          [
+            "Back glass",
+            "outer cover"
+          ]
+        ],
+        "time": "9:41",
+        "date": "Saturday 1 November",
+        "accent": "#F08A5D"
+      }
+    },
+    {
+      "style": "minecraft",
+      "spec": {
+        "lines": [
+          "block by block",
+          "home."
+        ]
+      }
+    }
+  ]
+}
