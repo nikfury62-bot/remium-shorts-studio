@@ -132,7 +132,25 @@ jobs:
           set -euo pipefail
           MP4="$JOB_FOLDER/output/$JOB_ID.mp4"
           test -f "$MP4" || { echo "No final MP4 was produced"; exit 1; }
+          set +e
           python3 skills/shorts/research/quality_check.py "$MP4" --json "$JOB_FOLDER/output/$JOB_ID.qc.json"
+          QC_EXIT=$?
+          set -e
+          if [[ "$QC_EXIT" -eq 2 ]]; then
+            echo "::error::V4 technical QC found a hard failure."
+            exit 1
+          elif [[ "$QC_EXIT" -eq 1 ]]; then
+            echo "::warning::V4 technical QC passed with review warnings. See the uploaded JSON report."
+            python3 - "$JOB_FOLDER/output/$JOB_ID.qc.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          for warning in report.get("warnings", []):
+              print(f"::warning::{warning}")
+          PY
+          elif [[ "$QC_EXIT" -ne 0 ]]; then
+            echo "::error::Unexpected QC exit code: $QC_EXIT"
+            exit "$QC_EXIT"
+          fi
       - name: Upload MP4 and QC report
         if: always()
         uses: actions/upload-artifact@v4
