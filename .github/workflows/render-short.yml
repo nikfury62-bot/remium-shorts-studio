@@ -68,11 +68,25 @@ jobs:
       - name: Install Kokoro voice models
         if: steps.engine.outputs.engine == 'stick-figure' || steps.engine.outputs.engine == 'quick-scenes'
         run: bash kit/setup.sh --voice
-      - name: Install HyperFrames headless browser
+      - name: Diagnose HyperFrames runtime
         if: steps.engine.outputs.engine == 'quick-scenes'
-        run: npx --yes hyperframes@0.8.34 browser ensure
+        continue-on-error: true
+        env:
+          HYPERFRAMES_BROWSER_PATH: /tmp/chromium
+        shell: bash
+        run: |
+          set +e
+          node --version
+          npx --yes hyperframes@0.8.34 --version
+          echo "version_exit=$?"
+          npx --yes hyperframes@0.8.34 browser path
+          echo "browser_path_exit=$?"
+          npx --yes hyperframes@0.8.34 doctor
+          echo "doctor_exit=$?"
       - name: Render quick-engine multi-scene job
         if: steps.engine.outputs.engine == 'quick-scenes'
+        env:
+          HYPERFRAMES_BROWSER_PATH: /tmp/chromium
         run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
       - name: Render stick-figure V4 project
         if: steps.engine.outputs.engine == 'stick-figure'
