@@ -2,6 +2,10 @@
 
 A Claude Web /shorts handoff is a committed folder at jobs/<slug>/ containing READY and production.json. Actions renders the committed job. Claude must not report an MP4 complete until the workflow succeeds and the artifact exists.
 
+## Original V4 style library
+
+This production pipeline supports exactly the ten original styles in `skills/`: `stick-figure`, `zach-d-films` (also named `zach-3d-films`; one engine), `kurzgesagt`, `low-poly`, `minecraft`, `dan-koe`, `minimalistic-graphics`, `map-route`, `breakdown`, and `graph`. Do not add styles or route topics through a fixed category-to-style lookup. Claude selects dynamically from the original skills based on the actual story and visual fit. The Actions workflow only dispatches to the renderer Claude selected; it does not decide style from keywords.
+
 ## Quick-engine jobs
 
 Eight native quick engines are supported: breakdown, dan-koe, graph, kurzgesagt, low-poly, map-route, minecraft, and minimalistic-graphics. Use engine=quick-scenes. production.json contains topic, title, description, hashtags, voice (default am_michael), voice_speed (default 1.08), narration (array of complete English sentences), and scenes (6–9 entries). Each scene is {style, spec}; spec must follow the complete corresponding skills/<style>/SKILL.md and build.py schema.
