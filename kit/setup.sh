@@ -61,7 +61,7 @@ if [ ! -s "$KIT/vendor/gsap.min.js" ]; then
 fi
 
 say "warming up HyperFrames (first run downloads it)"
-npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
+npm_config_ignore_scripts=true HYPERFRAMES_BROWSER_PATH=/tmp/chromium npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
 
 if [ "${1:-}" = "--voice" ] || [ "${1:-}" = "--stick" ]; then
   if [ ! -x "$KIT/.venv/bin/python" ]; then
