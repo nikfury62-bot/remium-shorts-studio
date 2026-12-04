@@ -15,13 +15,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: shorts-production
+  group: shorts-production-v2
   cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,19 +99,23 @@ jobs:
         run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
       - name: Render stick-figure V4 project
         if: steps.engine.outputs.engine == 'stick-figure'
+        timeout-minutes: 50
         shell: bash
         run: |
           set -euo pipefail
           JOB="${{ steps.job.outputs.folder }}"
           test -f "$JOB/engine/web/shots.js" && test -f "$JOB/engine/audio.py"
           export NODE_PATH="$GITHUB_WORKSPACE/kit/node_modules"
+          export WORKERS=2
           ln -sfn "$GITHUB_WORKSPACE/kit/node_modules" "$JOB/engine/node_modules"
           cd "$JOB/engine"
-          bash "$GITHUB_WORKSPACE/skills/stick-figure/engine/make.sh" "$PWD"
+          echo "Rendering with $WORKERS isolated Chromium workers; hard limit 45 minutes."
+          timeout --signal=TERM --kill-after=30s 45m bash "$GITHUB_WORKSPACE/skills/stick-figure/engine/make.sh" "$PWD"
           mkdir -p ../output
           cp "$(basename "$PWD").mp4" "../output/${{ steps.job.outputs.id }}.mp4"
       - name: Render Zach 3D V4 project
         if: steps.engine.outputs.engine == 'zach-d-films'
+        timeout-minutes: 50
         shell: bash
         run: |
           set -euo pipefail
@@ -120,7 +124,8 @@ jobs:
           export NODE_PATH="$GITHUB_WORKSPACE/kit/node_modules"
           ln -sfn "$GITHUB_WORKSPACE/kit/node_modules" "$JOB/engine/node_modules"
           cd "$JOB/engine"
-          GL=swiftshader node render.mjs video silent.mp4 30
+          echo "Rendering Zach D Films with SwiftShader; hard limit 45 minutes."
+          timeout --signal=TERM --kill-after=30s 45m env GL=swiftshader node render.mjs video silent.mp4 30
           mkdir -p ../output
           ffmpeg -y -i silent.mp4 -i audio/vo.wav -map 0:v:0 -map 1:a:0 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 -c:a aac -b:a 192k -shortest "../output/${{ steps.job.outputs.id }}.mp4"
       - name: Reject unknown engine
