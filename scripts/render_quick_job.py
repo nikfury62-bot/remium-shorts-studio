@@ -38,7 +38,7 @@ def main():
     silent=job/"renders"/"silent.mp4"
     run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",concat,"-c","copy",silent])
     (job/"script.json").write_text(json.dumps(narration,ensure_ascii=False,indent=2),encoding="utf-8")
-    run([sys.executable,SKILLS/"stick-figure/engine/tools/tts_kokoro.py",data.get("voice","am_michael"),str(data.get("voice_speed",1.08))],cwd=job)
+    run([ROOT/"kit/.venv/bin/python",SKILLS/"stick-figure/engine/tools/tts_kokoro.py",data.get("voice","am_michael"),str(data.get("voice_speed",1.08))],cwd=job)
     voice=job/"audio"/"vo_kokoro.wav"; vd=probe(voice)
     if vd>total+0.25: raise SystemExit(f"voiceover ({vd:.2f}s) is longer than picture ({total:.2f}s).")
     outdir=job/"output"; outdir.mkdir(exist_ok=True); final=outdir/f"{job.name}.mp4"
