@@ -73,6 +73,7 @@ jobs:
         continue-on-error: true
         env:
           HYPERFRAMES_BROWSER_PATH: /tmp/chromium
+          npm_config_ignore_scripts: "true"
         shell: bash
         run: |
           set +e
@@ -88,6 +89,7 @@ jobs:
         if: steps.engine.outputs.engine == 'quick-scenes'
         env:
           HYPERFRAMES_BROWSER_PATH: /tmp/chromium
+          npm_config_ignore_scripts: "true"
         run: python3 scripts/render_quick_job.py "${{ steps.job.outputs.folder }}"
       - name: Render stick-figure V4 project
         if: steps.engine.outputs.engine == 'stick-figure'
