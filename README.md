@@ -33,7 +33,7 @@ See them moving: **[novitckii.com/resources/animation-styles](https://novitckii.
 
 ## Install
 
-You need macOS or Linux with **ffmpeg**, **Node.js 18+** and **Python 3.9+**.
+You need macOS or Linux with **ffmpeg**, **Node.js 22+** and **Python 3.9+**.
 
 ```bash
 brew install ffmpeg node        # if you don't have them
