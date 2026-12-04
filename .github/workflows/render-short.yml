@@ -68,6 +68,12 @@ jobs:
       - name: Install Kokoro voice models
         if: steps.engine.outputs.engine == 'stick-figure' || steps.engine.outputs.engine == 'zach-d-films' || steps.engine.outputs.engine == 'quick-scenes'
         run: bash kit/setup.sh --voice
+      - name: Prepare Stick Figure narration
+        if: steps.engine.outputs.engine == 'stick-figure'
+        run: python3 scripts/prepare_stick_job.py "${{ steps.job.outputs.folder }}"
+      - name: Prepare Zach D Films narration and synced captions
+        if: steps.engine.outputs.engine == 'zach-d-films'
+        run: python3 scripts/prepare_zach_job.py "${{ steps.job.outputs.folder }}"
       - name: Diagnose HyperFrames runtime
         if: steps.engine.outputs.engine == 'quick-scenes'
         continue-on-error: true
