@@ -1,2 +1,2 @@
 ready
-run diagnostic preflight for HyperFrames CLI and Chromium
+inspect npm exec diagnostics for HyperFrames renderer
