@@ -35,14 +35,26 @@ def main():
     if not vo.is_file() or vo.stat().st_size < 10000:
         raise SystemExit("Could not prepare a valid Stick Figure narration WAV")
     # Keep the V4 reference only when its word count matches this script;
-    # align.py uses it to warp the original shot timing onto the fresh voice.
-    # If the script length changed, establish a new timing reference instead.
+    # align.py uses it to warp original shot timing onto the fresh voice.
     ref = audio / "words_ref.json"
     if ref.is_file():
         old_words = json.loads(ref.read_text(encoding="utf-8"))
         new_count = sum(len(line.split()) for line in lines)
         if len(old_words) != new_count:
             ref.unlink()
+    # A newly authored shot list has no reference timeline to warp from.
+    # Check its planned runtime against the actual voice before spending time rendering.
+    if not ref.is_file():
+        shots = (engine / "web/shots.js").read_text(encoding="utf-8")
+        ends = [float(x) for x in __import__("re").findall(r"SHOTS\\.push\\(\\{\\s*start:\\s*[0-9.]+,\\s*end:\\s*([0-9.]+)", shots)]
+        if not ends:
+            raise SystemExit("Could not read numeric shot end-times from engine/web/shots.js")
+        planned = max(ends)
+        actual = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                       "-of", "default=nw=1:nk=1", str(vo)], check=True,
+                                      capture_output=True, text=True).stdout.strip())
+        if abs(planned - actual) > 2.5:
+            raise SystemExit(f"Stick Figure shot plan is {planned:.2f}s but narration is {actual:.2f}s; adjust the script/voice speed or shot timings before rendering.")
     print(f"Prepared Stick Figure narration: {vo} ({vo.stat().st_size} bytes)", flush=True)
 
 if __name__ == "__main__":
