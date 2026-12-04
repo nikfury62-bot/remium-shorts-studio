@@ -91,6 +91,24 @@ If no analytics are supplied or connected, do not pretend to know the user's ret
 
 ## 3. Choose the best available visual style and engine
 
+### Original V4 style roster — fixed library, dynamic choice
+Use **exactly the ten original V4 styles** already installed in this repository:
+1. `stick-figure`
+2. `zach-d-films` (the `zach-3d-films` name is an alias for this same engine, not an eleventh style)
+3. `kurzgesagt`
+4. `low-poly`
+5. `minecraft`
+6. `dan-koe`
+7. `minimalistic-graphics`
+8. `map-route`
+9. `breakdown`
+10. `graph`
+
+Do not add new styles, invent hybrid renderers, or replace any original engine. **The library is fixed; the selection is not.** For every topic, compare the actual visual grammar and capabilities in the candidate skills, then choose the style that best serves the story. Judge story clarity, strongest possible opening image, visual variety, emotional tone, audience fit, factual suitability and real renderer capability. Do not use a hardcoded topic-to-style mapping or assume a category always belongs to one style. A science topic could be a 3D character demonstration, a map, a graph, a flat-vector visual or another style depending on the actual story. Graphs require real data; map routes require a meaningful route; breakdown must fit a layered object; Minecraft's supplied cottage is a short build motif unless a topic-specific template is authored. Prefer one coherent style for the whole Short. Mix quick-engine styles scene-by-scene only when each style change advances the narrative. The Zach alias must resolve to the existing `zach-d-films` engine.
+
+Before selecting, inspect the complete `SKILL.md` for the leading candidates and use the selected engine's original scripts, templates and assets unchanged except for topic-specific scene/spec content. If a candidate cannot actually communicate the story or its renderer cannot support the requested scene, choose the next-best original V4 style and record the reason in production metadata.
+
+
 If `--style` is supplied, locate the exact saved style in `~/.claude/shorts-styles/`, read its `STYLE.md`, and inspect its reference images. Preserve its defining visual language while creating original compositions and topic-specific scenes. If it cannot be found, say so briefly and select the closest suitable installed style.
 
 If reference screenshots or a clip are attached, inspect all supplied references before planning. Extract the visual grammar: character/object design, shapes, palette, lighting, materials, backgrounds, camera language, framing, typography, caption treatment, transitions, pacing cues and recurring motifs. Use the aspects actually visible; do not claim to infer exact motion, timing or sound from still images. Adapt the style to the user's topic; do not reproduce another creator's exact frames, characters, logos, assets or script.
