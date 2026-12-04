@@ -9,9 +9,9 @@ say() { printf '\033[1m%s\033[0m\n' "$*"; }
 
 command -v ffmpeg >/dev/null || { echo "ffmpeg is missing. Mac: brew install ffmpeg"; exit 1; }
 command -v ffprobe >/dev/null || { echo "ffprobe is missing. Install the full ffmpeg package, including ffprobe."; exit 1; }
-command -v node >/dev/null || { echo "Node.js 18+ is missing. Mac: brew install node"; exit 1; }
+command -v node >/dev/null || { echo "Node.js 22+ is missing. Install Node.js 22 or newer."; exit 1; }
 command -v npm >/dev/null || { echo "npm is missing. Reinstall Node.js 18+ with npm."; exit 1; }
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 18 ? 0 : 1)' || { echo "Node.js 18+ is required; detected $(node --version)."; exit 1; }
+node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' || { echo "Node.js 22+ is required; detected $(node --version)."; exit 1; }
 PY=$(command -v python3) || { echo "python3 is missing"; exit 1; }
 "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' || { echo "python 3.9+ is needed"; exit 1; }
 
