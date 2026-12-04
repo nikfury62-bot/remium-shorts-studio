@@ -58,7 +58,19 @@ To update later, run `git pull && ./install.sh`.
 ```
 Plugin skills are namespaced (`/animation-skills:graph`). The git clone above is the route tested end to end.
 
-## Use
+## Use from Claude Web with GitHub Actions
+
+You can run this repository without Claude Code or a local rendering PC:
+
+1. Connect this GitHub repository to Claude Web with permission to read and commit files.
+2. In Claude, ask for a Short, for example: `/shorts Why do cats always land on their feet?`
+3. Claude follows `CLAUDE.md`, chooses dynamically from the ten original V4 styles, and commits a complete `jobs/<id>/` production package with a final `READY` marker.
+4. The GitHub Actions workflow installs the renderer and voice dependencies, uses the original V4 engine selected by Claude, renders the MP4, runs technical QC and uploads the artifact.
+5. Wait for the successful Actions run and its `short-<job-id>` artifact before treating the video as complete.
+
+No local shell, Claude Code subscription or rendering PC is required for this connected GitHub Actions path. Claude Web must have write access to this repository. The chat-only limitation below applies only when the repository/Actions workflow is not connected.
+
+## Use with Claude Code locally
 
 Open Claude Code in a compatible local macOS/Linux environment and ask:
 
