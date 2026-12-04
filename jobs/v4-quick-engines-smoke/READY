@@ -1,2 +1,2 @@
 ready
-bundled Chromium explicitly selected for HyperFrames
+HyperFrames pinned headless shell installed before render
